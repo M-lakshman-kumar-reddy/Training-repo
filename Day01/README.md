@@ -34,8 +34,8 @@
 - [x] Created deliberate merge conflict.
 - [x] Resolved merge conflict.
 - [x] Committed and pushed merge resolution.
-- [ ] Understand merge vs rebase.
-- [ ] Complete rebase practical.
+- [x] Understood merge vs rebase.
+- [x] Completed rebase practical.
 - [ ] Create final Pull Request.
 - [ ] Complete peer review.
 - [ ] Complete self-quiz.
@@ -111,6 +111,15 @@
 - Git add marks a conflicting file as resolved.
 - Git commit completes the merge operation.
 
+### 8. Git Rebase
+
+- Git rebase replays commits on top of another branch.
+- Replayed commits receive new commit IDs.
+- Rebase helps maintain a linear history for the rebased commits.
+- Rebasing unpublished feature commits avoids rewriting shared history.
+- A fast-forward merge can integrate the rebased branch when the
+  target branch is an ancestor of the rebased branch.
+
 ## Git Commands Practiced
 
 | Command | Purpose |
@@ -140,6 +149,10 @@
 | git add Day01/merge-conflict.txt | Stage the resolved conflict file |
 | git log --oneline --graph --all | Display branch and merge history |
 | git push origin day-1 | Push daily training commits |
+| git switch -c day-1-rebase-base | Create and switch to temporary base branch |
+| git switch -c day-1-rebase | Create and switch to temporary feature branch |
+| git rebase day-1-rebase-base | Replay feature commits onto the base branch |
+| git merge --ff-only day-1-rebase | Integrate the rebased branch using fast-forward only |
 
 ## Hands-on Exercises
 
@@ -247,13 +260,15 @@ Learning GitHub collaboration
 
 #### Conflict Generated
 
-```text
-<<<<<<< HEAD
-Learning Git commands
-=======
-Learning GitHub collaboration
->>>>>>> day-1-conflict
-```
+The following is a recorded example of the deliberate conflict, not an unresolved conflict.
+
+> ```text
+> <<<<<<< HEAD
+> Learning Git commands
+> =======
+> Learning GitHub collaboration
+> >>>>>>> day-1-conflict
+> ```
 
 #### Conflict Resolution
 
@@ -313,7 +328,108 @@ and pushed a deliberate merge conflict.
 
 ### Exercise 7: Merge vs Rebase
 
-Status: Pending practical implementation.
+#### Objective
+
+Understand the difference between Git merge and Git rebase through
+practical implementation without rewriting the published day-1 history.
+
+#### Practical Implementation
+
+1. Verified that day-1 had a clean working directory.
+2. Created temporary branches day-1-rebase-base and day-1-rebase.
+3. Created and committed Day01/rebase-practice.txt in the feature branch.
+4. Recorded the original feature commit ID: 55088cb.
+5. Switched to day-1-rebase-base.
+6. Created and committed Day01/rebase-base.txt.
+7. Inspected the divergent branch history before rebasing.
+8. Switched back to day-1-rebase.
+9. Executed git rebase day-1-rebase-base.
+10. Successfully completed the rebase without conflicts.
+11. Verified the new feature commit ID: 7b6ec0b.
+12. Inspected the linear history of the rebased commits.
+13. Switched back to day-1 and integrated the practice branch using a fast-forward merge.
+14. Pushed both practical files to GitHub.
+15. Verified that day-1 was synchronized with origin/day-1 and the working tree was clean.
+
+#### Git Commands Practiced
+
+```powershell
+git status
+git switch -c day-1-rebase-base
+git switch -c day-1-rebase
+New-Item Day01/rebase-practice.txt -ItemType File
+git add Day01/rebase-practice.txt
+git commit -m "feat: add Git rebase practice notes"
+git log --oneline -1
+git switch day-1-rebase-base
+New-Item Day01/rebase-base.txt -ItemType File
+git add Day01/rebase-base.txt
+git commit -m "feat: add base branch changes for rebase demonstration"
+git --no-pager log --oneline --graph --all
+git switch day-1-rebase
+git rebase day-1-rebase-base
+git --no-pager log --oneline --graph --all
+git log --oneline -3
+git status
+git switch day-1
+git merge --ff-only day-1-rebase
+git push origin day-1
+git status
+```
+
+#### Commit History
+
+| Activity | Commit ID |
+|---|---|
+| Common starting commit | 4c2b7c0 |
+| Original feature commit (before rebase, local) | 55088cb |
+| Base branch commit | 374ad6c |
+| Rebased feature commit | 7b6ec0b |
+
+#### Git History Before Rebase
+
+```text
+* 374ad6c Base branch changes
+| * 55088cb Feature branch changes
+|/
+* 4c2b7c0 Common starting commit
+```
+
+#### Git History After Rebase
+
+```text
+* 7b6ec0b Replayed feature commit
+* 374ad6c Base branch changes
+* 4c2b7c0 Common starting commit
+```
+
+#### Difference Between Merge and Rebase
+
+| Git Merge | Git Rebase |
+|---|---|
+| Combines branch histories | Replays commits onto another base |
+| Preserves existing commit IDs | Changes replayed commit IDs |
+| May create a merge commit | Normally does not create a merge commit |
+| Can produce non-linear history | Helps maintain linear history |
+| Generally safer for shared branches | Suitable for unpublished feature commits |
+
+#### Key Learnings
+
+- The feature commit ID changed from 55088cb to 7b6ec0b, while its commit message remained the same.
+- Compatible changes can be rebased without conflicts.
+- Fast-forward integration preserved the existing published day-1 history, including the earlier merge conflict resolution.
+- Published shared commits should not be rebased without team coordination.
+
+#### Evidence
+
+- [Base branch commit](https://github.com/M-lakshman-kumar-reddy/Training-repo/commit/374ad6c)
+- [Rebased feature commit](https://github.com/M-lakshman-kumar-reddy/Training-repo/commit/7b6ec0b)
+- Original pre-rebase commit: 55088cb (local terminal history).
+
+Result: Successfully performed Git rebase without conflicts, verified the new
+commit ID, integrated the practice files into day-1 and pushed the changes.
+
+Status: Completed.
 
 ## Practical Observations
 
@@ -331,6 +447,10 @@ Status: Pending practical implementation.
 - Successfully resolved the merge conflict.
 - Verified the merge commit history.
 - Pushed the merge resolution to GitHub.
+- Rebased a temporary feature branch onto a temporary base branch.
+- Verified that the replayed commit received a new commit ID.
+- Integrated the rebased branch into day-1 using a fast-forward merge.
+- Verified the remote push and clean working directory.
 
 ## Challenges and Solutions
 
@@ -380,7 +500,8 @@ Status: Pending practical implementation.
 - [x] Verified merge conflict resolution commit.
 - [x] Verified merge history using git log --graph.
 - [x] Verified successful push to GitHub.
-- [ ] Verify rebase practical.
+- [x] Verified rebase practical and changed commit ID.
+- [x] Verified fast-forward integration and successful push.
 - [ ] Complete final repository verification.
 
 ## Test Results
@@ -396,7 +517,10 @@ Status: Pending practical implementation.
 | Conflict resolution | Passed |
 | Merge history verification | Passed |
 | Remote push verification | Passed |
-| Rebase practical | Pending |
+| Rebase practical | Passed |
+| Rebased commit ID verification | Passed |
+| Fast-forward integration | Passed |
+| Post-rebase working directory check | Passed |
 
 Application unit tests: Not applicable to the
 Day 01 Git practical exercises.
@@ -427,12 +551,19 @@ Day 01 Git practical exercises.
 | Incoming branch changes | aa895e2 |
 | Current branch changes | 724a21d |
 | Merge conflict resolution | 68243b3 |
+| Merge conflict documentation | 4c2b7c0 |
+| Original feature commit before rebase (local) | 55088cb |
+| Rebase base branch changes | 374ad6c |
+| Successful rebased commit | 7b6ec0b |
 
 ### Evidence Links
 
 - Git Concepts: https://github.com/M-lakshman-kumar-reddy/Training-repo/commit/f16b7d0
 - Gitignore: https://github.com/M-lakshman-kumar-reddy/Training-repo/commit/cad1dfa
 - Merge Resolution: https://github.com/M-lakshman-kumar-reddy/Training-repo/commit/68243b3
+- Merge Conflict Documentation: https://github.com/M-lakshman-kumar-reddy/Training-repo/commit/4c2b7c0
+- Rebase Base Commit: https://github.com/M-lakshman-kumar-reddy/Training-repo/commit/374ad6c
+- Rebased Commit: https://github.com/M-lakshman-kumar-reddy/Training-repo/commit/7b6ec0b
 - Final Pull Request Link: Pending
 - CI Link: Not configured
 - Peer Review Link: Pending
@@ -447,7 +578,7 @@ Day 01 Git practical exercises.
 - [x] Created deliberate merge conflict.
 - [x] Resolved deliberate merge conflict.
 - [x] Verified merge commit history.
-- [ ] Completed rebase practical.
+- [x] Completed rebase practical.
 - [ ] Verified final Git diff.
 - [ ] Verified no confidential information is included.
 - [ ] Completed peer review.
@@ -456,8 +587,6 @@ Day 01 Git practical exercises.
 
 ## Remaining Tasks
 
-- Understand merge vs rebase.
-- Perform rebase practical.
 - Complete final Git diff verification.
 - Complete independent self-quiz.
 - Complete peer review.

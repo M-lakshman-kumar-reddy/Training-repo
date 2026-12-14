@@ -1,0 +1,1 @@
+Git rebase helps maintain a linear commit history.

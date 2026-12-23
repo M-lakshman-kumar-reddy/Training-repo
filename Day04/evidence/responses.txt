@@ -1,0 +1,176 @@
+Create Anita (customerId) | HTTP 201 | 185 bytes
+{"success":true,"status":201,"message":"Customer created successfully","data":{"id":1,"name":"Anita","email":"anita@day04-166fe9c8-9455-4e41-8bc1-fa121a6d2819.example.com"},"errors":{}}
+
+Read created customer | HTTP 200 | 187 bytes
+{"success":true,"status":200,"message":"Customer retrieved successfully","data":{"id":1,"name":"Anita","email":"anita@day04-166fe9c8-9455-4e41-8bc1-fa121a6d2819.example.com"},"errors":{}}
+
+List customers with defaults | HTTP 200 | 252 bytes
+{"success":true,"status":200,"message":"Customers retrieved successfully","data":{"items":[{"id":1,"name":"Anita","email":"anita@day04-166fe9c8-9455-4e41-8bc1-fa121a6d2819.example.com"}],"page":0,"size":10,"totalElements":1,"totalPages":1},"errors":{}}
+
+Replace customer | HTTP 200 | 183 bytes
+{"success":true,"status":200,"message":"Customer updated successfully","data":{"id":1,"name":"Ravi","email":"ravi@day04-166fe9c8-9455-4e41-8bc1-fa121a6d2819.example.com"},"errors":{}}
+
+Read updated customer | HTTP 200 | 185 bytes
+{"success":true,"status":200,"message":"Customer retrieved successfully","data":{"id":1,"name":"Ravi","email":"ravi@day04-166fe9c8-9455-4e41-8bc1-fa121a6d2819.example.com"},"errors":{}}
+
+Delete created customer | HTTP 204 | 0 bytes
+
+
+Empty name | HTTP 400 | 109 bytes
+{"success":false,"status":400,"message":"Validation failed","data":null,"errors":{"name":"Name is required"}}
+
+Whitespace name | HTTP 400 | 109 bytes
+{"success":false,"status":400,"message":"Validation failed","data":null,"errors":{"name":"Name is required"}}
+
+Null name | HTTP 400 | 109 bytes
+{"success":false,"status":400,"message":"Validation failed","data":null,"errors":{"name":"Name is required"}}
+
+Missing email | HTTP 400 | 111 bytes
+{"success":false,"status":400,"message":"Validation failed","data":null,"errors":{"email":"Email is required"}}
+
+Reject invalid | HTTP 400 | 113 bytes
+{"success":false,"status":400,"message":"Validation failed","data":null,"errors":{"email":"Enter a valid email"}}
+
+Reject a@localhost | HTTP 400 | 113 bytes
+{"success":false,"status":400,"message":"Validation failed","data":null,"errors":{"email":"Enter a valid email"}}
+
+Report both fields | HTTP 400 | 137 bytes
+{"success":false,"status":400,"message":"Validation failed","data":null,"errors":{"name":"Name is required","email":"Email is required"}}
+
+GET deleted ID | HTTP 404 | 95 bytes
+{"success":false,"status":404,"message":"Customer with ID 1 not found","data":null,"errors":{}}
+
+PUT deleted ID | HTTP 404 | 95 bytes
+{"success":false,"status":404,"message":"Customer with ID 1 not found","data":null,"errors":{}}
+
+DELETE deleted ID | HTTP 404 | 95 bytes
+{"success":false,"status":404,"message":"Customer with ID 1 not found","data":null,"errors":{}}
+
+Missing body | HTTP 400 | 91 bytes
+{"success":false,"status":400,"message":"Request body is required","data":null,"errors":{}}
+
+Malformed JSON | HTTP 400 | 105 bytes
+{"success":false,"status":400,"message":"Malformed JSON or invalid request body","data":null,"errors":{}}
+
+Create Anita  (a) | HTTP 201 | 218 bytes
+{"success":true,"status":201,"message":"Customer created successfully","data":{"id":2,"name":"Anita 166fe9c8-9455-4e41-8bc1-fa121a6d2819","email":"c@day04-166fe9c8-9455-4e41-8bc1-fa121a6d2819.example.com"},"errors":{}}
+
+Create Anita  (b) | HTTP 201 | 218 bytes
+{"success":true,"status":201,"message":"Customer created successfully","data":{"id":3,"name":"Anita 166fe9c8-9455-4e41-8bc1-fa121a6d2819","email":"b@day04-166fe9c8-9455-4e41-8bc1-fa121a6d2819.example.com"},"errors":{}}
+
+Create Anita  (c) | HTTP 201 | 218 bytes
+{"success":true,"status":201,"message":"Customer created successfully","data":{"id":4,"name":"Anita 166fe9c8-9455-4e41-8bc1-fa121a6d2819","email":"a@day04-166fe9c8-9455-4e41-8bc1-fa121a6d2819.example.com"},"errors":{}}
+
+Create Bob  (d) | HTTP 201 | 216 bytes
+{"success":true,"status":201,"message":"Customer created successfully","data":{"id":5,"name":"Bob 166fe9c8-9455-4e41-8bc1-fa121a6d2819","email":"e@day04-166fe9c8-9455-4e41-8bc1-fa121a6d2819.example.com"},"errors":{}}
+
+Create Zara  (e) | HTTP 201 | 217 bytes
+{"success":true,"status":201,"message":"Customer created successfully","data":{"id":6,"name":"Zara 166fe9c8-9455-4e41-8bc1-fa121a6d2819","email":"d@day04-166fe9c8-9455-4e41-8bc1-fa121a6d2819.example.com"},"errors":{}}
+
+Create Anita  (x) | HTTP 201 | 222 bytes
+{"success":true,"status":201,"message":"Customer created successfully","data":{"id":7,"name":"Anita 166fe9c8-9455-4e41-8bc1-fa121a6d2819","email":"x@sub.day04-166fe9c8-9455-4e41-8bc1-fa121a6d2819.example.com"},"errors":{}}
+
+Name substring, mixed case | HTTP 200 | 673 bytes
+{"success":true,"status":200,"message":"Customers retrieved successfully","data":{"items":[{"id":2,"name":"Anita 166fe9c8-9455-4e41-8bc1-fa121a6d2819","email":"c@day04-166fe9c8-9455-4e41-8bc1-fa121a6d2819.example.com"},{"id":3,"name":"Anita 166fe9c8-9455-4e41-8bc1-fa121a6d2819","email":"b@day04-166fe9c8-9455-4e41-8bc1-fa121a6d2819.example.com"},{"id":4,"name":"Anita 166fe9c8-9455-4e41-8bc1-fa121a6d2819","email":"a@day04-166fe9c8-9455-4e41-8bc1-fa121a6d2819.example.com"},{"id":7,"name":"Anita 166fe9c8-9455-4e41-8bc1-fa121a6d2819","email":"x@sub.day04-166fe9c8-9455-4e41-8bc1-fa121a6d2819.example.com"}],"page":0,"size":10,"totalElements":4,"totalPages":1},"errors":{}}
+
+Email substring, mixed case | HTTP 200 | 284 bytes
+{"success":true,"status":200,"message":"Customers retrieved successfully","data":{"items":[{"id":6,"name":"Zara 166fe9c8-9455-4e41-8bc1-fa121a6d2819","email":"d@day04-166fe9c8-9455-4e41-8bc1-fa121a6d2819.example.com"}],"page":0,"size":10,"totalElements":1,"totalPages":1},"errors":{}}
+
+No matches | HTTP 200 | 158 bytes
+{"success":true,"status":200,"message":"Customers retrieved successfully","data":{"items":[],"page":0,"size":10,"totalElements":0,"totalPages":0},"errors":{}}
+
+Exact domain excludes subdomain | HTTP 200 | 794 bytes
+{"success":true,"status":200,"message":"Customers retrieved successfully","data":{"items":[{"id":2,"name":"Anita 166fe9c8-9455-4e41-8bc1-fa121a6d2819","email":"c@day04-166fe9c8-9455-4e41-8bc1-fa121a6d2819.example.com"},{"id":3,"name":"Anita 166fe9c8-9455-4e41-8bc1-fa121a6d2819","email":"b@day04-166fe9c8-9455-4e41-8bc1-fa121a6d2819.example.com"},{"id":4,"name":"Anita 166fe9c8-9455-4e41-8bc1-fa121a6d2819","email":"a@day04-166fe9c8-9455-4e41-8bc1-fa121a6d2819.example.com"},{"id":5,"name":"Bob 166fe9c8-9455-4e41-8bc1-fa121a6d2819","email":"e@day04-166fe9c8-9455-4e41-8bc1-fa121a6d2819.example.com"},{"id":6,"name":"Zara 166fe9c8-9455-4e41-8bc1-fa121a6d2819","email":"d@day04-166fe9c8-9455-4e41-8bc1-fa121a6d2819.example.com"}],"page":0,"size":10,"totalElements":5,"totalPages":1},"errors":{}}
+
+Search and filter | HTTP 200 | 541 bytes
+{"success":true,"status":200,"message":"Customers retrieved successfully","data":{"items":[{"id":2,"name":"Anita 166fe9c8-9455-4e41-8bc1-fa121a6d2819","email":"c@day04-166fe9c8-9455-4e41-8bc1-fa121a6d2819.example.com"},{"id":3,"name":"Anita 166fe9c8-9455-4e41-8bc1-fa121a6d2819","email":"b@day04-166fe9c8-9455-4e41-8bc1-fa121a6d2819.example.com"},{"id":4,"name":"Anita 166fe9c8-9455-4e41-8bc1-fa121a6d2819","email":"a@day04-166fe9c8-9455-4e41-8bc1-fa121a6d2819.example.com"}],"page":0,"size":10,"totalElements":3,"totalPages":1},"errors":{}}
+
+Filter before pagination | HTTP 200 | 284 bytes
+{"success":true,"status":200,"message":"Customers retrieved successfully","data":{"items":[{"id":4,"name":"Anita 166fe9c8-9455-4e41-8bc1-fa121a6d2819","email":"a@day04-166fe9c8-9455-4e41-8bc1-fa121a6d2819.example.com"}],"page":1,"size":2,"totalElements":3,"totalPages":2},"errors":{}}
+
+First page with tied names | HTTP 200 | 412 bytes
+{"success":true,"status":200,"message":"Customers retrieved successfully","data":{"items":[{"id":2,"name":"Anita 166fe9c8-9455-4e41-8bc1-fa121a6d2819","email":"c@day04-166fe9c8-9455-4e41-8bc1-fa121a6d2819.example.com"},{"id":3,"name":"Anita 166fe9c8-9455-4e41-8bc1-fa121a6d2819","email":"b@day04-166fe9c8-9455-4e41-8bc1-fa121a6d2819.example.com"}],"page":0,"size":2,"totalElements":5,"totalPages":3},"errors":{}}
+
+Repeat same page | HTTP 200 | 412 bytes
+{"success":true,"status":200,"message":"Customers retrieved successfully","data":{"items":[{"id":2,"name":"Anita 166fe9c8-9455-4e41-8bc1-fa121a6d2819","email":"c@day04-166fe9c8-9455-4e41-8bc1-fa121a6d2819.example.com"},{"id":3,"name":"Anita 166fe9c8-9455-4e41-8bc1-fa121a6d2819","email":"b@day04-166fe9c8-9455-4e41-8bc1-fa121a6d2819.example.com"}],"page":0,"size":2,"totalElements":5,"totalPages":3},"errors":{}}
+
+Adjacent page | HTTP 200 | 410 bytes
+{"success":true,"status":200,"message":"Customers retrieved successfully","data":{"items":[{"id":4,"name":"Anita 166fe9c8-9455-4e41-8bc1-fa121a6d2819","email":"a@day04-166fe9c8-9455-4e41-8bc1-fa121a6d2819.example.com"},{"id":5,"name":"Bob 166fe9c8-9455-4e41-8bc1-fa121a6d2819","email":"e@day04-166fe9c8-9455-4e41-8bc1-fa121a6d2819.example.com"}],"page":1,"size":2,"totalElements":5,"totalPages":3},"errors":{}}
+
+Final partial page | HTTP 200 | 283 bytes
+{"success":true,"status":200,"message":"Customers retrieved successfully","data":{"items":[{"id":6,"name":"Zara 166fe9c8-9455-4e41-8bc1-fa121a6d2819","email":"d@day04-166fe9c8-9455-4e41-8bc1-fa121a6d2819.example.com"}],"page":2,"size":2,"totalElements":5,"totalPages":3},"errors":{}}
+
+Beyond last page | HTTP 200 | 157 bytes
+{"success":true,"status":200,"message":"Customers retrieved successfully","data":{"items":[],"page":3,"size":2,"totalElements":5,"totalPages":3},"errors":{}}
+
+Safe large offset | HTTP 200 | 168 bytes
+{"success":true,"status":200,"message":"Customers retrieved successfully","data":{"items":[],"page":2147483647,"size":100,"totalElements":5,"totalPages":1},"errors":{}}
+
+Order by name asc | HTTP 200 | 794 bytes
+{"success":true,"status":200,"message":"Customers retrieved successfully","data":{"items":[{"id":2,"name":"Anita 166fe9c8-9455-4e41-8bc1-fa121a6d2819","email":"c@day04-166fe9c8-9455-4e41-8bc1-fa121a6d2819.example.com"},{"id":3,"name":"Anita 166fe9c8-9455-4e41-8bc1-fa121a6d2819","email":"b@day04-166fe9c8-9455-4e41-8bc1-fa121a6d2819.example.com"},{"id":4,"name":"Anita 166fe9c8-9455-4e41-8bc1-fa121a6d2819","email":"a@day04-166fe9c8-9455-4e41-8bc1-fa121a6d2819.example.com"},{"id":5,"name":"Bob 166fe9c8-9455-4e41-8bc1-fa121a6d2819","email":"e@day04-166fe9c8-9455-4e41-8bc1-fa121a6d2819.example.com"},{"id":6,"name":"Zara 166fe9c8-9455-4e41-8bc1-fa121a6d2819","email":"d@day04-166fe9c8-9455-4e41-8bc1-fa121a6d2819.example.com"}],"page":0,"size":10,"totalElements":5,"totalPages":1},"errors":{}}
+
+Order by name desc | HTTP 200 | 794 bytes
+{"success":true,"status":200,"message":"Customers retrieved successfully","data":{"items":[{"id":6,"name":"Zara 166fe9c8-9455-4e41-8bc1-fa121a6d2819","email":"d@day04-166fe9c8-9455-4e41-8bc1-fa121a6d2819.example.com"},{"id":5,"name":"Bob 166fe9c8-9455-4e41-8bc1-fa121a6d2819","email":"e@day04-166fe9c8-9455-4e41-8bc1-fa121a6d2819.example.com"},{"id":2,"name":"Anita 166fe9c8-9455-4e41-8bc1-fa121a6d2819","email":"c@day04-166fe9c8-9455-4e41-8bc1-fa121a6d2819.example.com"},{"id":3,"name":"Anita 166fe9c8-9455-4e41-8bc1-fa121a6d2819","email":"b@day04-166fe9c8-9455-4e41-8bc1-fa121a6d2819.example.com"},{"id":4,"name":"Anita 166fe9c8-9455-4e41-8bc1-fa121a6d2819","email":"a@day04-166fe9c8-9455-4e41-8bc1-fa121a6d2819.example.com"}],"page":0,"size":10,"totalElements":5,"totalPages":1},"errors":{}}
+
+Order by email asc | HTTP 200 | 794 bytes
+{"success":true,"status":200,"message":"Customers retrieved successfully","data":{"items":[{"id":4,"name":"Anita 166fe9c8-9455-4e41-8bc1-fa121a6d2819","email":"a@day04-166fe9c8-9455-4e41-8bc1-fa121a6d2819.example.com"},{"id":3,"name":"Anita 166fe9c8-9455-4e41-8bc1-fa121a6d2819","email":"b@day04-166fe9c8-9455-4e41-8bc1-fa121a6d2819.example.com"},{"id":2,"name":"Anita 166fe9c8-9455-4e41-8bc1-fa121a6d2819","email":"c@day04-166fe9c8-9455-4e41-8bc1-fa121a6d2819.example.com"},{"id":6,"name":"Zara 166fe9c8-9455-4e41-8bc1-fa121a6d2819","email":"d@day04-166fe9c8-9455-4e41-8bc1-fa121a6d2819.example.com"},{"id":5,"name":"Bob 166fe9c8-9455-4e41-8bc1-fa121a6d2819","email":"e@day04-166fe9c8-9455-4e41-8bc1-fa121a6d2819.example.com"}],"page":0,"size":10,"totalElements":5,"totalPages":1},"errors":{}}
+
+Order by email desc | HTTP 200 | 794 bytes
+{"success":true,"status":200,"message":"Customers retrieved successfully","data":{"items":[{"id":5,"name":"Bob 166fe9c8-9455-4e41-8bc1-fa121a6d2819","email":"e@day04-166fe9c8-9455-4e41-8bc1-fa121a6d2819.example.com"},{"id":6,"name":"Zara 166fe9c8-9455-4e41-8bc1-fa121a6d2819","email":"d@day04-166fe9c8-9455-4e41-8bc1-fa121a6d2819.example.com"},{"id":2,"name":"Anita 166fe9c8-9455-4e41-8bc1-fa121a6d2819","email":"c@day04-166fe9c8-9455-4e41-8bc1-fa121a6d2819.example.com"},{"id":3,"name":"Anita 166fe9c8-9455-4e41-8bc1-fa121a6d2819","email":"b@day04-166fe9c8-9455-4e41-8bc1-fa121a6d2819.example.com"},{"id":4,"name":"Anita 166fe9c8-9455-4e41-8bc1-fa121a6d2819","email":"a@day04-166fe9c8-9455-4e41-8bc1-fa121a6d2819.example.com"}],"page":0,"size":10,"totalElements":5,"totalPages":1},"errors":{}}
+
+Order by id desc | HTTP 200 | 794 bytes
+{"success":true,"status":200,"message":"Customers retrieved successfully","data":{"items":[{"id":6,"name":"Zara 166fe9c8-9455-4e41-8bc1-fa121a6d2819","email":"d@day04-166fe9c8-9455-4e41-8bc1-fa121a6d2819.example.com"},{"id":5,"name":"Bob 166fe9c8-9455-4e41-8bc1-fa121a6d2819","email":"e@day04-166fe9c8-9455-4e41-8bc1-fa121a6d2819.example.com"},{"id":4,"name":"Anita 166fe9c8-9455-4e41-8bc1-fa121a6d2819","email":"a@day04-166fe9c8-9455-4e41-8bc1-fa121a6d2819.example.com"},{"id":3,"name":"Anita 166fe9c8-9455-4e41-8bc1-fa121a6d2819","email":"b@day04-166fe9c8-9455-4e41-8bc1-fa121a6d2819.example.com"},{"id":2,"name":"Anita 166fe9c8-9455-4e41-8bc1-fa121a6d2819","email":"c@day04-166fe9c8-9455-4e41-8bc1-fa121a6d2819.example.com"}],"page":0,"size":10,"totalElements":5,"totalPages":1},"errors":{}}
+
+Invalid ID | HTTP 400 | 118 bytes
+{"success":false,"status":400,"message":"Invalid parameter","data":null,"errors":{"id":"Enter a decimal customer ID"}}
+
+Zero ID | HTTP 400 | 128 bytes
+{"success":false,"status":400,"message":"Invalid parameter","data":null,"errors":{"id":"Customer ID must be greater than zero"}}
+
+Negative ID | HTTP 400 | 128 bytes
+{"success":false,"status":400,"message":"Invalid parameter","data":null,"errors":{"id":"Customer ID must be greater than zero"}}
+
+Reject page=-1 | HTTP 400 | 121 bytes
+{"success":false,"status":400,"message":"Invalid parameter","data":null,"errors":{"page":"Page must be zero or greater"}}
+
+Reject size=0 | HTTP 400 | 123 bytes
+{"success":false,"status":400,"message":"Invalid parameter","data":null,"errors":{"size":"Size must be between 1 and 100"}}
+
+Reject size=101 | HTTP 400 | 123 bytes
+{"success":false,"status":400,"message":"Invalid parameter","data":null,"errors":{"size":"Size must be between 1 and 100"}}
+
+Reject size=abc | HTTP 400 | 113 bytes
+{"success":false,"status":400,"message":"Invalid parameter","data":null,"errors":{"size":"Enter a whole number"}}
+
+Reject sortBy=secret | HTTP 400 | 120 bytes
+{"success":false,"status":400,"message":"Invalid parameter","data":null,"errors":{"sortBy":"Sort by id, name or email"}}
+
+Reject direction=up | HTTP 400 | 127 bytes
+{"success":false,"status":400,"message":"Invalid parameter","data":null,"errors":{"direction":"Direction must be asc or desc"}}
+
+Reject invalid update | HTTP 400 | 113 bytes
+{"success":false,"status":400,"message":"Validation failed","data":null,"errors":{"email":"Enter a valid email"}}
+
+Original data survived | HTTP 200 | 220 bytes
+{"success":true,"status":200,"message":"Customer retrieved successfully","data":{"id":2,"name":"Anita 166fe9c8-9455-4e41-8bc1-fa121a6d2819","email":"c@day04-166fe9c8-9455-4e41-8bc1-fa121a6d2819.example.com"},"errors":{}}
+
+Cleanup a | HTTP 204 | 0 bytes
+
+
+Cleanup b | HTTP 204 | 0 bytes
+
+
+Cleanup c | HTTP 204 | 0 bytes
+
+
+Cleanup d | HTTP 204 | 0 bytes
+
+
+Cleanup e | HTTP 204 | 0 bytes
+
+
+Cleanup x | HTTP 204 | 0 bytes
+
+
+Confirm cleanup | HTTP 200 | 158 bytes
+{"success":true,"status":200,"message":"Customers retrieved successfully","data":{"items":[],"page":0,"size":10,"totalElements":0,"totalPages":0},"errors":{}}

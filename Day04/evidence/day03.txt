@@ -1,0 +1,74 @@
+[INFO] Scanning for projects...
+[INFO] Loaded 24906 auto-discovered prefixes for remote repository central (prefixes-central.txt)
+[INFO]
+[INFO] ---------------------< com.training:customer-api >----------------------
+[INFO] Building customer-api 1.0.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- clean:3.5.0:clean (default-clean) @ customer-api ---
+[INFO]
+[INFO] --- resources:3.5.0:resources (default-resources) @ customer-api ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 0 resource from src\main\resources to target\classes
+[INFO]
+[INFO] --- compiler:3.16.0:compile (default-compile) @ customer-api ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 7 source files with javac [debug parameters release 21] to target\classes
+[INFO]
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ customer-api ---
+[INFO] skip non existing resourceDirectory <workspace>\work\base\src\test\resources
+[INFO]
+[INFO] --- compiler:3.16.0:testCompile (default-testCompile) @ customer-api ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 1 source file with javac [debug parameters release 21] to target\test-classes
+[INFO]
+[INFO] --- surefire:3.6.1:test (default-test) @ customer-api ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO]
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.training.customer.CustomerApplicationTests
+12:23:47.080 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.training.customer.CustomerApplicationTests]: CustomerApplicationTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+12:23:47.477 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.training.customer.CustomerApplication for test class com.training.customer.CustomerApplicationTests
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.2.0)
+
+2026-12-23T12:23:49.010+05:30  INFO 13920 --- [customer-api] [           main] c.t.customer.CustomerApplicationTests    : Starting CustomerApplicationTests using Java 21.0.13.1 with PID 13920 (started by <user> in <workspace>\work\base)
+2026-12-23T12:23:49.018+05:30  INFO 13920 --- [customer-api] [           main] c.t.customer.CustomerApplicationTests    : No active profile set, falling back to 1 default profile: "default"
+2026-12-23T12:23:52.292+05:30  INFO 13920 --- [customer-api] [           main] o.s.v.b.OptionalValidatorFactoryBean     : Failed to set up a Bean Validation provider: jakarta.validation.NoProviderFoundException: Unable to create a Configuration, because no Jakarta Validation provider could be found. Add a provider like Hibernate Validator (RI) to your classpath.
+2026-12-23T12:23:53.722+05:30  INFO 13920 --- [customer-api] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-23T12:23:53.724+05:30  INFO 13920 --- [customer-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-23T12:23:53.731+05:30  INFO 13920 --- [customer-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 4 ms
+2026-12-23T12:23:53.815+05:30  INFO 13920 --- [customer-api] [           main] c.t.customer.CustomerApplicationTests    : Started CustomerApplicationTests in 5.852 seconds (process running for 9.836)
+2026-12-23T12:23:53.829+05:30  WARN 13920 --- [customer-api] [           main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /v3/api-docs endpoint is enabled by default. To disable it in production, set the property 'springdoc.api-docs.enabled=false'
+2026-12-23T12:23:53.832+05:30  WARN 13920 --- [customer-api] [           main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /swagger-ui.html endpoint is enabled by default. To disable it in production, set the property 'springdoc.swagger-ui.enabled=false'
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+2026-12-23T12:23:56.040+05:30  WARN 13920 --- [customer-api] [           main] .w.s.m.s.DefaultHandlerExceptionResolver : Resolved [org.springframework.http.converter.HttpMessageNotReadableException: JSON parse error: Unexpected end-of-input: expected close marker for Object (start marker at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #UNKNOWN])]
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 10.29 s -- in com.training.customer.CustomerApplicationTests
+[INFO]
+[INFO] Results:
+[INFO]
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0
+[INFO]
+[INFO]
+[INFO] --- jar:3.5.1:jar (default-jar) @ customer-api ---
+[INFO] Building jar: <workspace>\work\base\target\customer-api-1.0.0-SNAPSHOT.jar
+[INFO]
+[INFO] --- spring-boot:4.2.0:repackage (repackage) @ customer-api ---
+[INFO] Replacing main artifact <workspace>\work\base\target\customer-api-1.0.0-SNAPSHOT.jar with repackaged archive, adding nested dependencies in BOOT-INF/.
+[INFO] The original artifact has been renamed to <workspace>\work\base\target\customer-api-1.0.0-SNAPSHOT.jar.original
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  33.969 s
+[INFO] Finished at: 2026-12-23T12:24:02+05:30
+[INFO] ------------------------------------------------------------------------

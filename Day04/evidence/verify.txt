@@ -1,0 +1,72 @@
+[INFO] Scanning for projects...
+[INFO] Loaded 25023 auto-discovered prefixes for remote repository central (prefixes-central.txt)
+[INFO]
+[INFO] ---------------------< com.training:customer-api >----------------------
+[INFO] Building customer-api 1.0.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- clean:3.5.0:clean (default-clean) @ customer-api ---
+[INFO]
+[INFO] --- resources:3.5.0:resources (default-resources) @ customer-api ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 0 resource from src\main\resources to target\classes
+[INFO]
+[INFO] --- compiler:3.16.0:compile (default-compile) @ customer-api ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 12 source files with javac [debug parameters release 21] to target\classes
+[INFO]
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ customer-api ---
+[INFO] skip non existing resourceDirectory <workspace>\outputs\Day04\customer-api\src\test\resources
+[INFO]
+[INFO] --- compiler:3.16.0:testCompile (default-testCompile) @ customer-api ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 1 source file with javac [debug parameters release 21] to target\test-classes
+[INFO]
+[INFO] --- surefire:3.6.1:test (default-test) @ customer-api ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO]
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.training.customer.CustomerApplicationTests
+12:39:00.884 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.training.customer.CustomerApplicationTests]: CustomerApplicationTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+12:39:01.056 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.training.customer.CustomerApplication for test class com.training.customer.CustomerApplicationTests
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.2.0)
+
+2026-12-23T12:39:01.593+05:30  INFO 6156 --- [customer-api] [           main] c.t.customer.CustomerApplicationTests    : Starting CustomerApplicationTests using Java 21.0.13.1 with PID 6156 (started by <user> in <workspace>\outputs\Day04\customer-api)
+2026-12-23T12:39:01.595+05:30  INFO 6156 --- [customer-api] [           main] c.t.customer.CustomerApplicationTests    : No active profile set, falling back to 1 default profile: "default"
+2026-12-23T12:39:03.758+05:30  INFO 6156 --- [customer-api] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-23T12:39:03.759+05:30  INFO 6156 --- [customer-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-23T12:39:03.769+05:30  INFO 6156 --- [customer-api] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
+2026-12-23T12:39:03.813+05:30  INFO 6156 --- [customer-api] [           main] c.t.customer.CustomerApplicationTests    : Started CustomerApplicationTests in 2.572 seconds (process running for 4.149)
+2026-12-23T12:39:03.820+05:30  WARN 6156 --- [customer-api] [           main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /v3/api-docs endpoint is enabled by default. To disable it in production, set the property 'springdoc.api-docs.enabled=false'
+2026-12-23T12:39:03.821+05:30  WARN 6156 --- [customer-api] [           main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /swagger-ui.html endpoint is enabled by default. To disable it in production, set the property 'springdoc.swagger-ui.enabled=false'
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+[INFO] Tests run: 54, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.021 s -- in com.training.customer.CustomerApplicationTests
+[INFO]
+[INFO] Results:
+[INFO]
+[INFO] Tests run: 54, Failures: 0, Errors: 0, Skipped: 0
+[INFO]
+[INFO]
+[INFO] --- jar:3.5.1:jar (default-jar) @ customer-api ---
+[INFO] Building jar: <workspace>\outputs\Day04\customer-api\target\customer-api-1.0.0-SNAPSHOT.jar
+[INFO]
+[INFO] --- spring-boot:4.2.0:repackage (repackage) @ customer-api ---
+[INFO] Replacing main artifact <workspace>\outputs\Day04\customer-api\target\customer-api-1.0.0-SNAPSHOT.jar with repackaged archive, adding nested dependencies in BOOT-INF/.
+[INFO] The original artifact has been renamed to <workspace>\outputs\Day04\customer-api\target\customer-api-1.0.0-SNAPSHOT.jar.original
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  13.368 s
+[INFO] Finished at: 2026-12-23T12:39:07+05:30
+[INFO] ------------------------------------------------------------------------

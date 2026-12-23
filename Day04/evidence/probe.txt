@@ -1,0 +1,2 @@
+12:25:53.342 [main] INFO org.hibernate.validator.internal.util.Version -- HV000001: Hibernate Validator 9.1.6.Final
+PASS: 7 invalid emails, 3 blank/null names and one trimmed valid customer.

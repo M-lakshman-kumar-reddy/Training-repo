@@ -1,0 +1,398 @@
+newman
+
+Day 04 | Customer REST API
+
+□ CRUD Operations
+└ Create Anita (customerId)
+  POST http://localhost:8080/api/customers [201 Created, 347B, 113ms]
+  √  Envelope agrees with HTTP status
+  √  HTTP 201
+  √  Generated ID and trimmed customer
+
+└ Read created customer
+  GET http://localhost:8080/api/customers/1 [200 OK, 344B, 6ms]
+  √  Envelope agrees with HTTP status
+  √  HTTP 200
+  √  Saved customer
+
+└ List customers with defaults
+  GET http://localhost:8080/api/customers [200 OK, 409B, 5ms]
+  √  Envelope agrees with HTTP status
+  √  HTTP 200
+  √  Default page and ascending IDs
+
+└ Replace customer
+  PUT http://localhost:8080/api/customers/1 [200 OK, 340B, 7ms]
+  √  Envelope agrees with HTTP status
+  √  HTTP 200
+  √  Saved customer
+
+└ Read updated customer
+  GET http://localhost:8080/api/customers/1 [200 OK, 342B, 5ms]
+  √  Envelope agrees with HTTP status
+  √  HTTP 200
+  √  Saved customer
+
+└ Delete created customer
+  DELETE http://localhost:8080/api/customers/1 [204 No Content, 112B, 4ms]
+  √  204 has no body
+  √  HTTP 204
+
+□ Bean Validation
+└ Empty name
+  POST http://localhost:8080/api/customers [400 Bad Request, 246B, 19ms]
+  √  Envelope agrees with HTTP status
+  √  HTTP 400
+  √  Field error for name
+
+└ Whitespace name
+  POST http://localhost:8080/api/customers [400 Bad Request, 246B, 8ms]
+  √  Envelope agrees with HTTP status
+  √  HTTP 400
+  √  Field error for name
+
+└ Null name
+  POST http://localhost:8080/api/customers [400 Bad Request, 246B, 6ms]
+  √  Envelope agrees with HTTP status
+  √  HTTP 400
+  √  Field error for name
+
+└ Missing email
+  POST http://localhost:8080/api/customers [400 Bad Request, 248B, 8ms]
+  √  Envelope agrees with HTTP status
+  √  HTTP 400
+  √  Field error for email
+
+└ Reject invalid
+  POST http://localhost:8080/api/customers [400 Bad Request, 250B, 8ms]
+  √  Envelope agrees with HTTP status
+  √  HTTP 400
+  √  Field error for email
+
+└ Reject a@localhost
+  POST http://localhost:8080/api/customers [400 Bad Request, 250B, 7ms]
+  √  Envelope agrees with HTTP status
+  √  HTTP 400
+  √  Field error for email
+
+└ Report both fields
+  POST http://localhost:8080/api/customers [400 Bad Request, 274B, 7ms]
+  √  Envelope agrees with HTTP status
+  √  HTTP 400
+  √  Both errors
+
+□ Exception Handling
+└ GET deleted ID
+  GET http://localhost:8080/api/customers/1 [404 Not Found, 258B, 7ms]
+  √  Envelope agrees with HTTP status
+  √  HTTP 404
+  √  Safe missing customer message
+
+└ PUT deleted ID
+  PUT http://localhost:8080/api/customers/1 [404 Not Found, 258B, 4ms]
+  √  Envelope agrees with HTTP status
+  √  HTTP 404
+  √  Safe missing customer message
+
+└ DELETE deleted ID
+  DELETE http://localhost:8080/api/customers/1 [404 Not Found, 258B, 4ms]
+  √  Envelope agrees with HTTP status
+  √  HTTP 404
+  √  Safe missing customer message
+
+└ Missing body
+  POST http://localhost:8080/api/customers [400 Bad Request, 227B, 5ms]
+  √  Envelope agrees with HTTP status
+  √  HTTP 400
+  √  Missing body message
+
+└ Malformed JSON
+  POST http://localhost:8080/api/customers [400 Bad Request, 242B, 7ms]
+  √  Envelope agrees with HTTP status
+  √  HTTP 400
+  √  Safe JSON message
+
+□ Searching
+└ Create Anita  (a)
+  POST http://localhost:8080/api/customers [201 Created, 380B, 5ms]
+  √  Envelope agrees with HTTP status
+  √  HTTP 201
+  √  Generated ID and trimmed customer
+
+└ Create Anita  (b)
+  POST http://localhost:8080/api/customers [201 Created, 380B, 3ms]
+  √  Envelope agrees with HTTP status
+  √  HTTP 201
+  √  Generated ID and trimmed customer
+
+└ Create Anita  (c)
+  POST http://localhost:8080/api/customers [201 Created, 380B, 4ms]
+  √  Envelope agrees with HTTP status
+  √  HTTP 201
+  √  Generated ID and trimmed customer
+
+└ Create Bob  (d)
+  POST http://localhost:8080/api/customers [201 Created, 378B, 4ms]
+  √  Envelope agrees with HTTP status
+  √  HTTP 201
+  √  Generated ID and trimmed customer
+
+└ Create Zara  (e)
+  POST http://localhost:8080/api/customers [201 Created, 379B, 4ms]
+  √  Envelope agrees with HTTP status
+  √  HTTP 201
+  √  Generated ID and trimmed customer
+
+└ Create Anita  (x)
+  POST http://localhost:8080/api/customers [201 Created, 384B, 3ms]
+  √  Envelope agrees with HTTP status
+  √  HTTP 201
+  √  Generated ID and trimmed customer
+
+└ Name substring, mixed case
+  GET http://localhost:8080/api/customers?search=aNiTa%20166fe9c8-9455-4e41-8bc1-fa121a6d2819 [200 OK, 830B, 4ms]
+  √  Envelope agrees with HTTP status
+  √  HTTP 200
+  √  Page metadata and matching count
+  √  Exact IDs in order
+
+└ Email substring, mixed case
+  GET http://localhost:8080/api/customers?search=D@day04-166fe9c8-9455-4e41-8bc1-fa121a6d2819.example.com [200 OK, 441B, 4ms]
+  √  Envelope agrees with HTTP status
+  √  HTTP 200
+  √  Page metadata and matching count
+  √  Exact IDs in order
+
+└ No matches
+  GET http://localhost:8080/api/customers?search=missing-166fe9c8-9455-4e41-8bc1-fa121a6d2819 [200 OK, 315B, 2ms]
+  √  Envelope agrees with HTTP status
+  √  HTTP 200
+  √  Page metadata and matching count
+  √  Exact IDs in order
+
+□ Filtering
+└ Exact domain excludes subdomain
+  GET http://localhost:8080/api/customers?domain=day04-166fe9c8-9455-4e41-8bc1-fa121a6d2819.example.com [200 OK, 951B, 3ms]
+  √  Envelope agrees with HTTP status
+  √  HTTP 200
+  √  Page metadata and matching count
+  √  Exact IDs in order
+
+└ Search and filter
+  GET http://localhost:8080/api/customers?domain=day04-166fe9c8-9455-4e41-8bc1-fa121a6d2819.example.com&search=ANITA [200 OK, 698B, 3ms]
+  √  Envelope agrees with HTTP status
+  √  HTTP 200
+  √  Page metadata and matching count
+  √  Exact IDs in order
+
+└ Filter before pagination
+  GET http://localhost:8080/api/customers?domain=day04-166fe9c8-9455-4e41-8bc1-fa121a6d2819.example.com&search=anita&page=1&size=2 [200 OK, 441B, 4ms]
+  √  Envelope agrees with HTTP status
+  √  HTTP 200
+  √  Page metadata and matching count
+  √  Exact IDs in order
+
+□ Pagination
+└ First page with tied names
+  GET http://localhost:8080/api/customers?domain=day04-166fe9c8-9455-4e41-8bc1-fa121a6d2819.example.com&sortBy=name&size=2&page=0 [200 OK, 569B, 5ms]
+  √  Envelope agrees with HTTP status
+  √  HTTP 200
+  √  Page metadata and matching count
+  √  Exact IDs in order
+
+└ Repeat same page
+  GET http://localhost:8080/api/customers?domain=day04-166fe9c8-9455-4e41-8bc1-fa121a6d2819.example.com&sortBy=name&size=2&page=0 [200 OK, 569B, 3ms]
+  √  Envelope agrees with HTTP status
+  √  HTTP 200
+  √  Page metadata and matching count
+  √  Exact IDs in order
+  √  Same IDs in same order
+
+└ Adjacent page
+  GET http://localhost:8080/api/customers?domain=day04-166fe9c8-9455-4e41-8bc1-fa121a6d2819.example.com&sortBy=name&size=2&page=1 [200 OK, 567B, 5ms]
+  √  Envelope agrees with HTTP status
+  √  HTTP 200
+  √  Page metadata and matching count
+  √  Exact IDs in order
+  √  Disjoint pages
+
+└ Final partial page
+  GET http://localhost:8080/api/customers?domain=day04-166fe9c8-9455-4e41-8bc1-fa121a6d2819.example.com&sortBy=name&size=2&page=2 [200 OK, 440B, 3ms]
+  √  Envelope agrees with HTTP status
+  √  HTTP 200
+  √  Page metadata and matching count
+  √  Exact IDs in order
+
+└ Beyond last page
+  GET http://localhost:8080/api/customers?domain=day04-166fe9c8-9455-4e41-8bc1-fa121a6d2819.example.com&sortBy=name&size=2&page=3 [200 OK, 314B, 4ms]
+  √  Envelope agrees with HTTP status
+  √  HTTP 200
+  √  Page metadata and matching count
+  √  Exact IDs in order
+
+└ Safe large offset
+  GET http://localhost:8080/api/customers?domain=day04-166fe9c8-9455-4e41-8bc1-fa121a6d2819.example.com&page=2147483647&size=100 [200 OK, 325B, 4ms]
+  √  Envelope agrees with HTTP status
+  √  HTTP 200
+  √  Page metadata and matching count
+  √  Exact IDs in order
+
+□ Sorting
+└ Order by name asc
+  GET http://localhost:8080/api/customers?domain=day04-166fe9c8-9455-4e41-8bc1-fa121a6d2819.example.com&sortBy=name&direction=asc [200 OK, 951B, 3ms]
+  √  Envelope agrees with HTTP status
+  √  HTTP 200
+  √  Page metadata and matching count
+  √  Exact IDs in order
+
+└ Order by name desc
+  GET http://localhost:8080/api/customers?domain=day04-166fe9c8-9455-4e41-8bc1-fa121a6d2819.example.com&sortBy=name&direction=desc [200 OK, 951B, 3ms]
+  √  Envelope agrees with HTTP status
+  √  HTTP 200
+  √  Page metadata and matching count
+  √  Exact IDs in order
+
+└ Order by email asc
+  GET http://localhost:8080/api/customers?domain=day04-166fe9c8-9455-4e41-8bc1-fa121a6d2819.example.com&sortBy=email&direction=asc [200 OK, 951B, 7ms]
+  √  Envelope agrees with HTTP status
+  √  HTTP 200
+  √  Page metadata and matching count
+  √  Exact IDs in order
+
+└ Order by email desc
+  GET http://localhost:8080/api/customers?domain=day04-166fe9c8-9455-4e41-8bc1-fa121a6d2819.example.com&sortBy=email&direction=desc [200 OK, 951B, 3ms]
+  √  Envelope agrees with HTTP status
+  √  HTTP 200
+  √  Page metadata and matching count
+  √  Exact IDs in order
+
+└ Order by id desc
+  GET http://localhost:8080/api/customers?domain=day04-166fe9c8-9455-4e41-8bc1-fa121a6d2819.example.com&sortBy=id&direction=desc [200 OK, 951B, 4ms]
+  √  Envelope agrees with HTTP status
+  √  HTTP 200
+  √  Page metadata and matching count
+  √  Exact IDs in order
+
+□ Negative Test Cases
+└ Invalid ID
+  GET http://localhost:8080/api/customers/abc [400 Bad Request, 255B, 6ms]
+  √  Envelope agrees with HTTP status
+  √  HTTP 400
+  √  Field error for id
+
+└ Zero ID
+  DELETE http://localhost:8080/api/customers/0 [400 Bad Request, 265B, 5ms]
+  √  Envelope agrees with HTTP status
+  √  HTTP 400
+  √  Field error for id
+
+└ Negative ID
+  PUT http://localhost:8080/api/customers/-1 [400 Bad Request, 265B, 4ms]
+  √  Envelope agrees with HTTP status
+  √  HTTP 400
+  √  Field error for id
+
+└ Reject page=-1
+  GET http://localhost:8080/api/customers?page=-1 [400 Bad Request, 258B, 4ms]
+  √  Envelope agrees with HTTP status
+  √  HTTP 400
+  √  Field error for page
+
+└ Reject size=0
+  GET http://localhost:8080/api/customers?size=0 [400 Bad Request, 260B, 6ms]
+  √  Envelope agrees with HTTP status
+  √  HTTP 400
+  √  Field error for size
+
+└ Reject size=101
+  GET http://localhost:8080/api/customers?size=101 [400 Bad Request, 260B, 3ms]
+  √  Envelope agrees with HTTP status
+  √  HTTP 400
+  √  Field error for size
+
+└ Reject size=abc
+  GET http://localhost:8080/api/customers?size=abc [400 Bad Request, 250B, 4ms]
+  √  Envelope agrees with HTTP status
+  √  HTTP 400
+  √  Field error for size
+
+└ Reject sortBy=secret
+  GET http://localhost:8080/api/customers?sortBy=secret [400 Bad Request, 257B, 4ms]
+  √  Envelope agrees with HTTP status
+  √  HTTP 400
+  √  Field error for sortBy
+
+└ Reject direction=up
+  GET http://localhost:8080/api/customers?direction=up [400 Bad Request, 264B, 5ms]
+  √  Envelope agrees with HTTP status
+  √  HTTP 400
+  √  Field error for direction
+
+└ Reject invalid update
+  PUT http://localhost:8080/api/customers/2 [400 Bad Request, 250B, 6ms]
+  √  Envelope agrees with HTTP status
+  √  HTTP 400
+  √  Field error for email
+
+└ Original data survived
+  GET http://localhost:8080/api/customers/2 [200 OK, 377B, 5ms]
+  √  Envelope agrees with HTTP status
+  √  HTTP 200
+  √  Saved customer
+
+└ Cleanup a
+  DELETE http://localhost:8080/api/customers/2 [204 No Content, 112B, 2ms]
+  √  204 has no body
+  √  HTTP 204
+
+└ Cleanup b
+  DELETE http://localhost:8080/api/customers/3 [204 No Content, 112B, 2ms]
+  √  204 has no body
+  √  HTTP 204
+
+└ Cleanup c
+  DELETE http://localhost:8080/api/customers/4 [204 No Content, 112B, 2ms]
+  √  204 has no body
+  √  HTTP 204
+
+└ Cleanup d
+  DELETE http://localhost:8080/api/customers/5 [204 No Content, 112B, 3ms]
+  √  204 has no body
+  √  HTTP 204
+
+└ Cleanup e
+  DELETE http://localhost:8080/api/customers/6 [204 No Content, 112B, 4ms]
+  √  204 has no body
+  √  HTTP 204
+
+└ Cleanup x
+  DELETE http://localhost:8080/api/customers/7 [204 No Content, 112B, 3ms]
+  √  204 has no body
+  √  HTTP 204
+
+└ Confirm cleanup
+  GET http://localhost:8080/api/customers?search=166fe9c8-9455-4e41-8bc1-fa121a6d2819 [200 OK, 315B, 5ms]
+  √  Envelope agrees with HTTP status
+  √  HTTP 200
+  √  Page metadata and matching count
+  √  Exact IDs in order
+
+┌─────────────────────────┬──────────────────┬──────────────────┐
+│                         │         executed │           failed │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│              iterations │                1 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│                requests │               59 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│            test-scripts │              118 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│      prerequest-scripts │                1 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│              assertions │              190 │                0 │
+├─────────────────────────┴──────────────────┴──────────────────┤
+│ total run duration: 1454ms                                    │
+├───────────────────────────────────────────────────────────────┤
+│ total data received: 13.72kB (approx)                         │
+├───────────────────────────────────────────────────────────────┤
+│ average response time: 6ms [min: 2ms, max: 113ms, s.d.: 14ms] │
+└───────────────────────────────────────────────────────────────┘

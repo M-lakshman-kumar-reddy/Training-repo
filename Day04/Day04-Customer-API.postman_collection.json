@@ -1,0 +1,1818 @@
+{
+  "info": {
+    "name": "Day 04 | Customer REST API",
+    "description": "Run all eight folders in order. A unique domain separates test customers. Cleanup runs in the final folder. Only use with your local test instance.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    }
+  ],
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "if (pm.response.code === 204) {",
+          "    pm.test(\"204 has no body\", () => pm.expect(pm.response.text()).to.equal(\"\"));",
+          "} else {",
+          "    pm.test(\"Envelope agrees with HTTP status\", () => {",
+          "        const b = pm.response.json();",
+          "        pm.expect(b).to.have.all.keys(\"success\", \"status\", \"message\", \"data\", \"errors\");",
+          "        pm.expect(b.status).to.equal(pm.response.code);",
+          "        pm.expect(b.success).to.equal(pm.response.code < 400);",
+          "        pm.expect(b.message).to.be.a(\"string\").and.not.empty;",
+          "        pm.expect(b.errors).to.be.an(\"object\");",
+          "        if (b.success) {",
+          "            pm.expect(b.errors).to.eql({});",
+          "            pm.expect(b.data).to.be.an(\"object\");",
+          "        } else {",
+          "            pm.expect(b.data).to.equal(null);",
+          "        }",
+          "    });",
+          "}"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "CRUD Operations",
+      "item": [
+        {
+          "name": "Create Anita (customerId)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/customers",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \" Anita \",\n  \"email\": \" anita@{{domain}} \"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const run = pm.variables.replaceIn(\"{{$guid}}\");",
+                  "pm.collectionVariables.set(\"run\", run);",
+                  "pm.collectionVariables.set(\"domain\", \"day04-\" + run + \".example.com\");",
+                  "[\"customerId\",\"a\",\"b\",\"c\",\"d\",\"e\",\"x\",\"firstPage\"].forEach(k => pm.collectionVariables.unset(k));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const b = pm.response.json();",
+                  "const v = pm.collectionVariables;",
+                  "if (pm.response.code === 201) v.set(\"customerId\", b.data.id);",
+                  "pm.test(\"Generated ID and trimmed customer\", () => {",
+                  "    pm.expect(b.data.id).to.be.a(\"number\").and.above(0);",
+                  "    pm.expect(b.data.name).to.equal(pm.variables.replaceIn(\"Anita\"));",
+                  "    pm.expect(b.data.email).to.equal(pm.variables.replaceIn(\"anita@{{domain}}\"));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read created customer",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/customers/{{customerId}}",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "const v = pm.collectionVariables;",
+                  "pm.test(\"Saved customer\", () => {",
+                  "    pm.expect(b.data).to.eql({id:Number(v.get(\"customerId\")),name:pm.variables.replaceIn(\"Anita\"),email:pm.variables.replaceIn(\"anita@{{domain}}\")});",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List customers with defaults",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/customers",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "const v = pm.collectionVariables;",
+                  "pm.test(\"Default page and ascending IDs\", () => {",
+                  "    const d = b.data;",
+                  "    pm.expect(d.page).to.equal(0);",
+                  "    pm.expect(d.size).to.equal(10);",
+                  "    pm.expect(d.totalElements).to.be.at.least(1);",
+                  "    pm.expect(d.totalPages).to.equal(Math.ceil(d.totalElements / d.size));",
+                  "    const ids = d.items.map(c => c.id);",
+                  "    pm.expect(ids).to.eql(ids.slice().sort((x,y) => x-y));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Replace customer",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/customers/{{customerId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Ravi\",\n  \"email\": \"ravi@{{domain}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "const v = pm.collectionVariables;",
+                  "pm.test(\"Saved customer\", () => {",
+                  "    pm.expect(b.data).to.eql({id:Number(v.get(\"customerId\")),name:pm.variables.replaceIn(\"Ravi\"),email:pm.variables.replaceIn(\"ravi@{{domain}}\")});",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read updated customer",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/customers/{{customerId}}",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "const v = pm.collectionVariables;",
+                  "pm.test(\"Saved customer\", () => {",
+                  "    pm.expect(b.data).to.eql({id:Number(v.get(\"customerId\")),name:pm.variables.replaceIn(\"Ravi\"),email:pm.variables.replaceIn(\"ravi@{{domain}}\")});",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete created customer",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/customers/{{customerId}}",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bean Validation",
+      "item": [
+        {
+          "name": "Empty name",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/customers",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"\",\n  \"email\": \"ravi@{{domain}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "const b = pm.response.json();",
+                  "const v = pm.collectionVariables;",
+                  "pm.test(\"Field error for name\", () => pm.expect(b.errors.name).to.equal(\"Name is required\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Whitespace name",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/customers",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"   \",\n  \"email\": \"ravi@{{domain}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "const b = pm.response.json();",
+                  "const v = pm.collectionVariables;",
+                  "pm.test(\"Field error for name\", () => pm.expect(b.errors.name).to.equal(\"Name is required\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Null name",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/customers",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": null,\n  \"email\": \"ravi@{{domain}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "const b = pm.response.json();",
+                  "const v = pm.collectionVariables;",
+                  "pm.test(\"Field error for name\", () => pm.expect(b.errors.name).to.equal(\"Name is required\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Missing email",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/customers",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Anita\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "const b = pm.response.json();",
+                  "const v = pm.collectionVariables;",
+                  "pm.test(\"Field error for email\", () => pm.expect(b.errors.email).to.equal(\"Email is required\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject invalid",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/customers",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Ravi\",\n  \"email\": \"invalid\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "const b = pm.response.json();",
+                  "const v = pm.collectionVariables;",
+                  "pm.test(\"Field error for email\", () => pm.expect(b.errors.email).to.equal(\"Enter a valid email\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject a@localhost",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/customers",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Ravi\",\n  \"email\": \"a@localhost\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "const b = pm.response.json();",
+                  "const v = pm.collectionVariables;",
+                  "pm.test(\"Field error for email\", () => pm.expect(b.errors.email).to.equal(\"Enter a valid email\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Report both fields",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/customers",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "const b = pm.response.json();",
+                  "const v = pm.collectionVariables;",
+                  "pm.test(\"Both errors\", () => {",
+                  "    pm.expect(b.message).to.equal(\"Validation failed\");",
+                  "    pm.expect(b.errors).to.eql({name:\"Name is required\",email:\"Email is required\"});",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Exception Handling",
+      "item": [
+        {
+          "name": "GET deleted ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/customers/{{customerId}}",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+                  "const b = pm.response.json();",
+                  "const v = pm.collectionVariables;",
+                  "pm.test(\"Safe missing customer message\", () => {",
+                  "    pm.expect(b.message).to.equal(\"Customer with ID \" + v.get(\"customerId\") + \" not found\");",
+                  "    pm.expect(b.errors).to.eql({});",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT deleted ID",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/customers/{{customerId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Ravi\",\n  \"email\": \"ravi@{{domain}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+                  "const b = pm.response.json();",
+                  "const v = pm.collectionVariables;",
+                  "pm.test(\"Safe missing customer message\", () => {",
+                  "    pm.expect(b.message).to.equal(\"Customer with ID \" + v.get(\"customerId\") + \" not found\");",
+                  "    pm.expect(b.errors).to.eql({});",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE deleted ID",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/customers/{{customerId}}",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+                  "const b = pm.response.json();",
+                  "const v = pm.collectionVariables;",
+                  "pm.test(\"Safe missing customer message\", () => {",
+                  "    pm.expect(b.message).to.equal(\"Customer with ID \" + v.get(\"customerId\") + \" not found\");",
+                  "    pm.expect(b.errors).to.eql({});",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Missing body",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/customers",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "const b = pm.response.json();",
+                  "const v = pm.collectionVariables;",
+                  "pm.test(\"Missing body message\", () => pm.expect(b.message).to.equal(\"Request body is required\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Malformed JSON",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/customers",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "const b = pm.response.json();",
+                  "const v = pm.collectionVariables;",
+                  "pm.test(\"Safe JSON message\", () => pm.expect(b.message).to.equal(\"Malformed JSON or invalid request body\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Searching",
+      "item": [
+        {
+          "name": "Create Anita  (a)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/customers",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \" Anita {{run}} \",\n  \"email\": \" c@{{domain}} \"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const b = pm.response.json();",
+                  "const v = pm.collectionVariables;",
+                  "if (pm.response.code === 201) v.set(\"a\", b.data.id);",
+                  "pm.test(\"Generated ID and trimmed customer\", () => {",
+                  "    pm.expect(b.data.id).to.be.a(\"number\").and.above(0);",
+                  "    pm.expect(b.data.name).to.equal(pm.variables.replaceIn(\"Anita {{run}}\"));",
+                  "    pm.expect(b.data.email).to.equal(pm.variables.replaceIn(\"c@{{domain}}\"));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Anita  (b)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/customers",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \" Anita {{run}} \",\n  \"email\": \" b@{{domain}} \"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const b = pm.response.json();",
+                  "const v = pm.collectionVariables;",
+                  "if (pm.response.code === 201) v.set(\"b\", b.data.id);",
+                  "pm.test(\"Generated ID and trimmed customer\", () => {",
+                  "    pm.expect(b.data.id).to.be.a(\"number\").and.above(0);",
+                  "    pm.expect(b.data.name).to.equal(pm.variables.replaceIn(\"Anita {{run}}\"));",
+                  "    pm.expect(b.data.email).to.equal(pm.variables.replaceIn(\"b@{{domain}}\"));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Anita  (c)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/customers",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \" Anita {{run}} \",\n  \"email\": \" a@{{domain}} \"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const b = pm.response.json();",
+                  "const v = pm.collectionVariables;",
+                  "if (pm.response.code === 201) v.set(\"c\", b.data.id);",
+                  "pm.test(\"Generated ID and trimmed customer\", () => {",
+                  "    pm.expect(b.data.id).to.be.a(\"number\").and.above(0);",
+                  "    pm.expect(b.data.name).to.equal(pm.variables.replaceIn(\"Anita {{run}}\"));",
+                  "    pm.expect(b.data.email).to.equal(pm.variables.replaceIn(\"a@{{domain}}\"));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Bob  (d)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/customers",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \" Bob {{run}} \",\n  \"email\": \" e@{{domain}} \"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const b = pm.response.json();",
+                  "const v = pm.collectionVariables;",
+                  "if (pm.response.code === 201) v.set(\"d\", b.data.id);",
+                  "pm.test(\"Generated ID and trimmed customer\", () => {",
+                  "    pm.expect(b.data.id).to.be.a(\"number\").and.above(0);",
+                  "    pm.expect(b.data.name).to.equal(pm.variables.replaceIn(\"Bob {{run}}\"));",
+                  "    pm.expect(b.data.email).to.equal(pm.variables.replaceIn(\"e@{{domain}}\"));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Zara  (e)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/customers",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \" Zara {{run}} \",\n  \"email\": \" d@{{domain}} \"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const b = pm.response.json();",
+                  "const v = pm.collectionVariables;",
+                  "if (pm.response.code === 201) v.set(\"e\", b.data.id);",
+                  "pm.test(\"Generated ID and trimmed customer\", () => {",
+                  "    pm.expect(b.data.id).to.be.a(\"number\").and.above(0);",
+                  "    pm.expect(b.data.name).to.equal(pm.variables.replaceIn(\"Zara {{run}}\"));",
+                  "    pm.expect(b.data.email).to.equal(pm.variables.replaceIn(\"d@{{domain}}\"));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Anita  (x)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/customers",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \" Anita {{run}} \",\n  \"email\": \" x@sub.{{domain}} \"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const b = pm.response.json();",
+                  "const v = pm.collectionVariables;",
+                  "if (pm.response.code === 201) v.set(\"x\", b.data.id);",
+                  "pm.test(\"Generated ID and trimmed customer\", () => {",
+                  "    pm.expect(b.data.id).to.be.a(\"number\").and.above(0);",
+                  "    pm.expect(b.data.name).to.equal(pm.variables.replaceIn(\"Anita {{run}}\"));",
+                  "    pm.expect(b.data.email).to.equal(pm.variables.replaceIn(\"x@sub.{{domain}}\"));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Name substring, mixed case",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/customers?search=aNiTa%20{{run}}",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "const v = pm.collectionVariables;",
+                  "const ids = b.data.items.map(c => c.id);",
+                  "pm.test(\"Page metadata and matching count\", () => {",
+                  "    pm.expect(b.data).to.include({page:0, size:10, totalElements:4, totalPages:1});",
+                  "});",
+                  "pm.test(\"Exact IDs in order\", () => {",
+                  "    pm.expect(ids).to.eql([\"a\",\"b\",\"c\",\"x\"].map(k => Number(v.get(k))));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Email substring, mixed case",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/customers?search=D@{{domain}}",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "const v = pm.collectionVariables;",
+                  "const ids = b.data.items.map(c => c.id);",
+                  "pm.test(\"Page metadata and matching count\", () => {",
+                  "    pm.expect(b.data).to.include({page:0, size:10, totalElements:1, totalPages:1});",
+                  "});",
+                  "pm.test(\"Exact IDs in order\", () => {",
+                  "    pm.expect(ids).to.eql([\"e\"].map(k => Number(v.get(k))));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "No matches",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/customers?search=missing-{{run}}",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "const v = pm.collectionVariables;",
+                  "const ids = b.data.items.map(c => c.id);",
+                  "pm.test(\"Page metadata and matching count\", () => {",
+                  "    pm.expect(b.data).to.include({page:0, size:10, totalElements:0, totalPages:0});",
+                  "});",
+                  "pm.test(\"Exact IDs in order\", () => {",
+                  "    pm.expect(ids).to.eql([].map(k => Number(v.get(k))));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Filtering",
+      "item": [
+        {
+          "name": "Exact domain excludes subdomain",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/customers?domain={{domain}}",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "const v = pm.collectionVariables;",
+                  "const ids = b.data.items.map(c => c.id);",
+                  "pm.test(\"Page metadata and matching count\", () => {",
+                  "    pm.expect(b.data).to.include({page:0, size:10, totalElements:5, totalPages:1});",
+                  "});",
+                  "pm.test(\"Exact IDs in order\", () => {",
+                  "    pm.expect(ids).to.eql([\"a\",\"b\",\"c\",\"d\",\"e\"].map(k => Number(v.get(k))));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Search and filter",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/customers?domain={{domain}}&search=ANITA",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "const v = pm.collectionVariables;",
+                  "const ids = b.data.items.map(c => c.id);",
+                  "pm.test(\"Page metadata and matching count\", () => {",
+                  "    pm.expect(b.data).to.include({page:0, size:10, totalElements:3, totalPages:1});",
+                  "});",
+                  "pm.test(\"Exact IDs in order\", () => {",
+                  "    pm.expect(ids).to.eql([\"a\",\"b\",\"c\"].map(k => Number(v.get(k))));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Filter before pagination",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/customers?domain={{domain}}&search=anita&page=1&size=2",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "const v = pm.collectionVariables;",
+                  "const ids = b.data.items.map(c => c.id);",
+                  "pm.test(\"Page metadata and matching count\", () => {",
+                  "    pm.expect(b.data).to.include({page:1, size:2, totalElements:3, totalPages:2});",
+                  "});",
+                  "pm.test(\"Exact IDs in order\", () => {",
+                  "    pm.expect(ids).to.eql([\"c\"].map(k => Number(v.get(k))));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Pagination",
+      "item": [
+        {
+          "name": "First page with tied names",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/customers?domain={{domain}}&sortBy=name&size=2&page=0",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "const v = pm.collectionVariables;",
+                  "const ids = b.data.items.map(c => c.id);",
+                  "pm.test(\"Page metadata and matching count\", () => {",
+                  "    pm.expect(b.data).to.include({page:0, size:2, totalElements:5, totalPages:3});",
+                  "});",
+                  "pm.test(\"Exact IDs in order\", () => {",
+                  "    pm.expect(ids).to.eql([\"a\",\"b\"].map(k => Number(v.get(k))));",
+                  "});",
+                  "v.set(\"firstPage\",JSON.stringify(ids));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Repeat same page",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/customers?domain={{domain}}&sortBy=name&size=2&page=0",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "const v = pm.collectionVariables;",
+                  "const ids = b.data.items.map(c => c.id);",
+                  "pm.test(\"Page metadata and matching count\", () => {",
+                  "    pm.expect(b.data).to.include({page:0, size:2, totalElements:5, totalPages:3});",
+                  "});",
+                  "pm.test(\"Exact IDs in order\", () => {",
+                  "    pm.expect(ids).to.eql([\"a\",\"b\"].map(k => Number(v.get(k))));",
+                  "});",
+                  "pm.test(\"Same IDs in same order\", () => pm.expect(ids).to.eql(JSON.parse(v.get(\"firstPage\"))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Adjacent page",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/customers?domain={{domain}}&sortBy=name&size=2&page=1",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "const v = pm.collectionVariables;",
+                  "const ids = b.data.items.map(c => c.id);",
+                  "pm.test(\"Page metadata and matching count\", () => {",
+                  "    pm.expect(b.data).to.include({page:1, size:2, totalElements:5, totalPages:3});",
+                  "});",
+                  "pm.test(\"Exact IDs in order\", () => {",
+                  "    pm.expect(ids).to.eql([\"c\",\"d\"].map(k => Number(v.get(k))));",
+                  "});",
+                  "pm.test(\"Disjoint pages\", () => pm.expect(ids.filter(id => JSON.parse(v.get(\"firstPage\")).includes(id))).to.eql([]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Final partial page",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/customers?domain={{domain}}&sortBy=name&size=2&page=2",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "const v = pm.collectionVariables;",
+                  "const ids = b.data.items.map(c => c.id);",
+                  "pm.test(\"Page metadata and matching count\", () => {",
+                  "    pm.expect(b.data).to.include({page:2, size:2, totalElements:5, totalPages:3});",
+                  "});",
+                  "pm.test(\"Exact IDs in order\", () => {",
+                  "    pm.expect(ids).to.eql([\"e\"].map(k => Number(v.get(k))));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Beyond last page",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/customers?domain={{domain}}&sortBy=name&size=2&page=3",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "const v = pm.collectionVariables;",
+                  "const ids = b.data.items.map(c => c.id);",
+                  "pm.test(\"Page metadata and matching count\", () => {",
+                  "    pm.expect(b.data).to.include({page:3, size:2, totalElements:5, totalPages:3});",
+                  "});",
+                  "pm.test(\"Exact IDs in order\", () => {",
+                  "    pm.expect(ids).to.eql([].map(k => Number(v.get(k))));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Safe large offset",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/customers?domain={{domain}}&page=2147483647&size=100",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "const v = pm.collectionVariables;",
+                  "const ids = b.data.items.map(c => c.id);",
+                  "pm.test(\"Page metadata and matching count\", () => {",
+                  "    pm.expect(b.data).to.include({page:2147483647, size:100, totalElements:5, totalPages:1});",
+                  "});",
+                  "pm.test(\"Exact IDs in order\", () => {",
+                  "    pm.expect(ids).to.eql([].map(k => Number(v.get(k))));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sorting",
+      "item": [
+        {
+          "name": "Order by name asc",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/customers?domain={{domain}}&sortBy=name&direction=asc",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "const v = pm.collectionVariables;",
+                  "const ids = b.data.items.map(c => c.id);",
+                  "pm.test(\"Page metadata and matching count\", () => {",
+                  "    pm.expect(b.data).to.include({page:0, size:10, totalElements:5, totalPages:1});",
+                  "});",
+                  "pm.test(\"Exact IDs in order\", () => {",
+                  "    pm.expect(ids).to.eql([\"a\",\"b\",\"c\",\"d\",\"e\"].map(k => Number(v.get(k))));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Order by name desc",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/customers?domain={{domain}}&sortBy=name&direction=desc",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "const v = pm.collectionVariables;",
+                  "const ids = b.data.items.map(c => c.id);",
+                  "pm.test(\"Page metadata and matching count\", () => {",
+                  "    pm.expect(b.data).to.include({page:0, size:10, totalElements:5, totalPages:1});",
+                  "});",
+                  "pm.test(\"Exact IDs in order\", () => {",
+                  "    pm.expect(ids).to.eql([\"e\",\"d\",\"a\",\"b\",\"c\"].map(k => Number(v.get(k))));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Order by email asc",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/customers?domain={{domain}}&sortBy=email&direction=asc",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "const v = pm.collectionVariables;",
+                  "const ids = b.data.items.map(c => c.id);",
+                  "pm.test(\"Page metadata and matching count\", () => {",
+                  "    pm.expect(b.data).to.include({page:0, size:10, totalElements:5, totalPages:1});",
+                  "});",
+                  "pm.test(\"Exact IDs in order\", () => {",
+                  "    pm.expect(ids).to.eql([\"c\",\"b\",\"a\",\"e\",\"d\"].map(k => Number(v.get(k))));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Order by email desc",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/customers?domain={{domain}}&sortBy=email&direction=desc",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "const v = pm.collectionVariables;",
+                  "const ids = b.data.items.map(c => c.id);",
+                  "pm.test(\"Page metadata and matching count\", () => {",
+                  "    pm.expect(b.data).to.include({page:0, size:10, totalElements:5, totalPages:1});",
+                  "});",
+                  "pm.test(\"Exact IDs in order\", () => {",
+                  "    pm.expect(ids).to.eql([\"d\",\"e\",\"a\",\"b\",\"c\"].map(k => Number(v.get(k))));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Order by id desc",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/customers?domain={{domain}}&sortBy=id&direction=desc",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "const v = pm.collectionVariables;",
+                  "const ids = b.data.items.map(c => c.id);",
+                  "pm.test(\"Page metadata and matching count\", () => {",
+                  "    pm.expect(b.data).to.include({page:0, size:10, totalElements:5, totalPages:1});",
+                  "});",
+                  "pm.test(\"Exact IDs in order\", () => {",
+                  "    pm.expect(ids).to.eql([\"e\",\"d\",\"c\",\"b\",\"a\"].map(k => Number(v.get(k))));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Negative Test Cases",
+      "item": [
+        {
+          "name": "Invalid ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/customers/abc",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "const b = pm.response.json();",
+                  "const v = pm.collectionVariables;",
+                  "pm.test(\"Field error for id\", () => pm.expect(b.errors.id).to.equal(\"Enter a decimal customer ID\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Zero ID",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/customers/0",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "const b = pm.response.json();",
+                  "const v = pm.collectionVariables;",
+                  "pm.test(\"Field error for id\", () => pm.expect(b.errors.id).to.equal(\"Customer ID must be greater than zero\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Negative ID",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/customers/-1",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Ravi\",\n  \"email\": \"ravi@{{domain}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "const b = pm.response.json();",
+                  "const v = pm.collectionVariables;",
+                  "pm.test(\"Field error for id\", () => pm.expect(b.errors.id).to.equal(\"Customer ID must be greater than zero\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject page=-1",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/customers?page=-1",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "const b = pm.response.json();",
+                  "const v = pm.collectionVariables;",
+                  "pm.test(\"Field error for page\", () => pm.expect(b.errors.page).to.equal(\"Page must be zero or greater\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject size=0",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/customers?size=0",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "const b = pm.response.json();",
+                  "const v = pm.collectionVariables;",
+                  "pm.test(\"Field error for size\", () => pm.expect(b.errors.size).to.equal(\"Size must be between 1 and 100\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject size=101",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/customers?size=101",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "const b = pm.response.json();",
+                  "const v = pm.collectionVariables;",
+                  "pm.test(\"Field error for size\", () => pm.expect(b.errors.size).to.equal(\"Size must be between 1 and 100\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject size=abc",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/customers?size=abc",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "const b = pm.response.json();",
+                  "const v = pm.collectionVariables;",
+                  "pm.test(\"Field error for size\", () => pm.expect(b.errors.size).to.equal(\"Enter a whole number\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject sortBy=secret",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/customers?sortBy=secret",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "const b = pm.response.json();",
+                  "const v = pm.collectionVariables;",
+                  "pm.test(\"Field error for sortBy\", () => pm.expect(b.errors.sortBy).to.equal(\"Sort by id, name or email\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject direction=up",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/customers?direction=up",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "const b = pm.response.json();",
+                  "const v = pm.collectionVariables;",
+                  "pm.test(\"Field error for direction\", () => pm.expect(b.errors.direction).to.equal(\"Direction must be asc or desc\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject invalid update",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/customers/{{a}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Changed\",\n  \"email\": \"broken\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "const b = pm.response.json();",
+                  "const v = pm.collectionVariables;",
+                  "pm.test(\"Field error for email\", () => pm.expect(b.errors.email).to.equal(\"Enter a valid email\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Original data survived",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/customers/{{a}}",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "const v = pm.collectionVariables;",
+                  "pm.test(\"Saved customer\", () => {",
+                  "    pm.expect(b.data).to.eql({id:Number(v.get(\"a\")),name:pm.variables.replaceIn(\"Anita {{run}}\"),email:pm.variables.replaceIn(\"c@{{domain}}\")});",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cleanup a",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/customers/{{a}}",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cleanup b",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/customers/{{b}}",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cleanup c",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/customers/{{c}}",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cleanup d",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/customers/{{d}}",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cleanup e",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/customers/{{e}}",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cleanup x",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/customers/{{x}}",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Confirm cleanup",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/customers?search={{run}}",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "const v = pm.collectionVariables;",
+                  "const ids = b.data.items.map(c => c.id);",
+                  "pm.test(\"Page metadata and matching count\", () => {",
+                  "    pm.expect(b.data).to.include({page:0, size:10, totalElements:0, totalPages:0});",
+                  "});",
+                  "pm.test(\"Exact IDs in order\", () => {",
+                  "    pm.expect(ids).to.eql([].map(k => Number(v.get(k))));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

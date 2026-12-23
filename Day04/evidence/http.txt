@@ -1,0 +1,23 @@
+PASS Postman Collection v2.1 JSON schema (draft 4, structural validation), 8 folders, 59 requests.
+Newman 6.2.3
+200 http://localhost:8080/swagger-ui/index.html 734 bytes
+200 http://localhost:8080/swagger-ui/swagger-ui.css 205828 bytes
+200 http://localhost:8080/swagger-ui/swagger-ui-bundle.js 1806268 bytes
+200 http://localhost:8080/swagger-ui/swagger-ui-standalone-preset.js 267767 bytes
+200 http://localhost:8080/swagger-ui/swagger-initializer.js 615 bytes
+200 http://localhost:8080/v3/api-docs/swagger-config 158 bytes
+200 http://localhost:8080/v3/api-docs 4810 bytes
+GET /api/customers documented response codes [ '200', '400', '404' ]
+POST /api/customers documented response codes [ '201', '400', '404' ]
+DELETE /api/customers/{id} documented response codes [ '204', '400', '404' ]
+GET /api/customers/{id} documented response codes [ '200', '400', '404' ]
+PUT /api/customers/{id} documented response codes [ '200', '400', '404' ]
+Query parameters [{"name":"search","in":"query","required":false,"schema":{"type":"string","default":""}},{"name":"domain","in":"query","required":false,"schema":{"type":"string","default":""}},{"name":"page","in":"query","required":false,"schema":{"type":"integer","default":0,"minimum":0}},{"name":"size","in":"query","required":false,"schema":{"type":"integer","default":10,"maximum":100,"minimum":1}},{"name":"sortBy","in":"query","required":false,"schema":{"type":"string","default":"id","enum":["id","name","email"]}},{"name":"direction","in":"query","required":false,"schema":{"type":"string","default":"asc","enum":["asc","desc"]}}]
+PASS Swagger HTML, assets, configuration, five operations, six list parameters.
+400 http://localhost:8080/api/customers/0x1 118 bytes  {"success":false,"status":400,"message":"Invalid parameter","data":null,"errors":{"id":"Enter a decimal customer ID"}}
+400 http://localhost:8080/api/customers/1%202 118 bytes  {"success":false,"status":400,"message":"Invalid parameter","data":null,"errors":{"id":"Enter a decimal customer ID"}}
+400 http://localhost:8080/api/customers/%20 118 bytes  {"success":false,"status":400,"message":"Invalid parameter","data":null,"errors":{"id":"Enter a decimal customer ID"}}
+400 http://localhost:8080/api/customers 105 bytes {"name":2,"email":"n@a.net"} {"success":false,"status":400,"message":"Malformed JSON or invalid request body","data":null,"errors":{}}
+400 http://localhost:8080/api/customers 105 bytes {"name":true,"email":"n@a.net"} {"success":false,"status":400,"message":"Malformed JSON or invalid request body","data":null,"errors":{}}
+200 http://localhost:8080/api/customers 158 bytes  {"success":true,"status":200,"message":"Customers retrieved successfully","data":{"items":[],"page":0,"size":10,"totalElements":0,"totalPages":0},"errors":{}}
+PASS strict IDs, text input and empty repository.

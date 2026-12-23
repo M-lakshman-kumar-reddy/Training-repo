@@ -1,0 +1,4 @@
+Concurrent POST IDs [8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27]
+Second Newman run {"iterations":{"total":1,"pending":0,"failed":0},"items":{"total":59,"pending":0,"failed":0},"scripts":{"total":119,"pending":0,"failed":0},"prerequests":{"total":59,"pending":0,"failed":0},"requests":{"total":59,"pending":0,"failed":0},"tests":{"total":59,"pending":0,"failed":0},"assertions":{"total":190,"pending":0,"failed":0},"testScripts":{"total":118,"pending":0,"failed":0},"prerequestScripts":{"total":1,"pending":0,"failed":0}}
+PASS All 20 unrelated customer records match exactly before and after collection execution.
+After concurrent DELETE cleanup {"items":[],"page":0,"size":10,"totalElements":0,"totalPages":0}

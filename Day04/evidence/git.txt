@@ -1,0 +1,62 @@
+Day 03 archive contained no .git directory. No commit was created.
+The temporary index starts with Day 03 source and README. No target directory is tracked.
+Status before indexing Day 04 (AM means indexed from Day 03 then modified, A means indexed only).
+AM README.md
+AM customer-api/pom.xml
+AM customer-api/src/main/java/com/training/customer/CustomerApplication.java
+AM customer-api/src/main/java/com/training/customer/controller/CustomerController.java
+AM customer-api/src/main/java/com/training/customer/dto/CustomerRequest.java
+A  customer-api/src/main/java/com/training/customer/dto/CustomerResponse.java
+A  customer-api/src/main/java/com/training/customer/model/Customer.java
+A  customer-api/src/main/java/com/training/customer/repository/CustomerRepository.java
+AM customer-api/src/main/java/com/training/customer/service/CustomerService.java
+A  customer-api/src/main/resources/application.properties
+AM customer-api/src/test/java/com/training/customer/CustomerApplicationTests.java
+?? Day04-Customer-API.postman_collection.json
+?? REPORT.md
+?? customer-api/src/main/java/com/training/customer/dto/ApiResponse.java
+?? customer-api/src/main/java/com/training/customer/dto/CustomerPage.java
+?? customer-api/src/main/java/com/training/customer/exception/CustomerNotFoundException.java
+?? customer-api/src/main/java/com/training/customer/exception/GlobalExceptionHandler.java
+?? customer-api/src/main/java/com/training/customer/exception/InvalidParameterException.java
+?? evidence/day03.txt
+?? evidence/git.txt
+?? evidence/http.txt
+?? evidence/inventory.txt
+?? evidence/isolation.txt
+?? evidence/junit.txt
+?? evidence/newman.txt
+?? evidence/openapi.json
+?? evidence/probe.txt
+?? evidence/responses.txt
+?? evidence/server.txt
+?? evidence/verify.txt
+
+Diff against Day 03 source tree. This evidence file is excluded from its own comparison.
+ Day04-Customer-API.postman_collection.json         | 1818 ++++++++++++++++++++
+ README.md                                          |  166 +-
+ REPORT.md                                          |  125 ++
+ customer-api/pom.xml                               |   18 +-
+ .../com/training/customer/CustomerApplication.java |   16 +
+ .../customer/controller/CustomerController.java    |   65 +-
+ .../com/training/customer/dto/ApiResponse.java     |   13 +
+ .../com/training/customer/dto/CustomerPage.java    |    6 +
+ .../com/training/customer/dto/CustomerRequest.java |   18 +-
+ .../exception/CustomerNotFoundException.java       |    7 +
+ .../customer/exception/GlobalExceptionHandler.java |   45 +
+ .../exception/InvalidParameterException.java       |   14 +
+ .../training/customer/service/CustomerService.java |   76 +-
+ .../customer/CustomerApplicationTests.java         |  267 ++-
+ evidence/day03.txt                                 |   74 +
+ evidence/http.txt                                  |   23 +
+ evidence/inventory.txt                             |   72 +
+ evidence/isolation.txt                             |    4 +
+ evidence/junit.txt                                 |   63 +
+ evidence/newman.txt                                |  398 +++++
+ evidence/openapi.json                              |  454 +++++
+ evidence/probe.txt                                 |    2 +
+ evidence/responses.txt                             |  176 ++
+ evidence/server.txt                                |   23 +
+ evidence/verify.txt                                |   72 +
+ 25 files changed, 3891 insertions(+), 124 deletions(-)
+git diff --cached --check against Day 03 exited 0

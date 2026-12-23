@@ -1,0 +1,63 @@
+Day 03 | com.training.customer.CustomerApplicationTests | 6 cases
+PASS  invalidRequestsReturn400  2.232 s
+PASS  deleteCustomer  0.298 s
+PASS  applicationStartsAndListsCustomers  0.026 s
+PASS  missingCustomerReturns404  0.031 s
+PASS  createAndRetrieveCustomer  0.047 s
+PASS  updateCustomer  0.031 s
+
+Day 04 | com.training.customer.CustomerApplicationTests | 54 cases
+PASS  invalidUpdateLeavesOriginalIntact  1.054 s
+PASS  deleteCustomer  0.03 s
+PASS  searchAndDomainAndSortPrecedePagination  0.019 s
+PASS  sortAllFieldsInBothDirections  0.032 s
+PASS  missingEmail  0.007 s
+PASS  applicationStartsAndListsCustomers  0.012 s
+PASS  missingCustomerReturns404  0.01 s
+PASS  invalidListParameters(String, String)[1]  0.016 s
+PASS  invalidListParameters(String, String)[2]  0.005 s
+PASS  invalidListParameters(String, String)[3]  0.005 s
+PASS  invalidListParameters(String, String)[4]  0.005 s
+PASS  invalidListParameters(String, String)[5]  0.003 s
+PASS  invalidListParameters(String, String)[6]  0.005 s
+PASS  invalidListParameters(String, String)[7]  0.005 s
+PASS  invalidListParameters(String, String)[8]  0.006 s
+PASS  invalidListParameters(String, String)[9]  0.003 s
+PASS  invalidListParameters(String, String)[10]  0.003 s
+PASS  invalidListParameters(String, String)[11]  0.003 s
+PASS  invalidListParameters(String, String)[12]  0.004 s
+PASS  invalidListParameters(String, String)[13]  0.004 s
+PASS  identicalKeysProduceStableDisjointPages(String)[1]  0.033 s
+PASS  identicalKeysProduceStableDisjointPages(String)[2]  0.028 s
+PASS  unreadableOrMissingBody(String)[1]  0.006 s
+PASS  unreadableOrMissingBody(String)[2]  0.005 s
+PASS  unreadableOrMissingBody(String)[3]  0.004 s
+PASS  unreadableOrMissingBody(String)[4]  0.007 s
+PASS  unreadableOrMissingBody(String)[5]  0.008 s
+PASS  unreadableOrMissingBody(String)[6]  0.006 s
+PASS  unreadableOrMissingBody(String)[7]  0.006 s
+PASS  unreadableOrMissingBody(String)[8]  0.004 s
+PASS  invalidEmail(String)[1]  0.005 s
+PASS  invalidEmail(String)[2]  0.006 s
+PASS  invalidEmail(String)[3]  0.005 s
+PASS  invalidEmail(String)[4]  0.008 s
+PASS  invalidEmail(String)[5]  0.006 s
+PASS  invalidEmail(String)[6]  0.006 s
+PASS  invalidIdsFailForAllThreeMethods(String)[1]  0.006 s
+PASS  invalidIdsFailForAllThreeMethods(String)[2]  0.006 s
+PASS  invalidIdsFailForAllThreeMethods(String)[3]  0.005 s
+PASS  invalidIdsFailForAllThreeMethods(String)[4]  0.014 s
+PASS  invalidIdsFailForAllThreeMethods(String)[5]  0.004 s
+PASS  invalidIdsFailForAllThreeMethods(String)[6]  0.007 s
+PASS  invalidIdsFailForAllThreeMethods(String)[7]  0.006 s
+PASS  invalidIdsFailForAllThreeMethods(String)[8]  0.007 s
+PASS  bothFieldsAreRequired(String)[1]  0.007 s
+PASS  bothFieldsAreRequired(String)[2]  0.008 s
+PASS  bothFieldsAreRequired(String)[3]  0.007 s
+PASS  createAndRetrieveCustomer  0.005 s
+PASS  updateCustomer  0.007 s
+PASS  searchByNameOrEmailAndFilterExactDomain  0.013 s
+PASS  blankName(String)[1]  0.006 s
+PASS  blankName(String)[2]  0.013 s
+PASS  blankName(String)[3]  0.005 s
+PASS  blankName(String)[4]  0.009 s

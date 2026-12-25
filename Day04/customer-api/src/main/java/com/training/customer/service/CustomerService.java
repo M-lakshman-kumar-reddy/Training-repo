@@ -9,7 +9,6 @@ import com.training.customer.model.Customer;
 import com.training.customer.repository.CustomerRepository;
 import org.springframework.stereotype.Service;
 
-import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 
@@ -58,36 +57,27 @@ public class CustomerService {
         String term = search.strip().toLowerCase(Locale.ROOT);
         String host = domain.strip().toLowerCase(Locale.ROOT);
 
-        List<Customer> matches = repository.findAll().stream()
-                .filter(c -> c.name().toLowerCase(Locale.ROOT).contains(term)
-                        || c.email().toLowerCase(Locale.ROOT).contains(term))
-                .filter(c -> host.isEmpty() || c.email().toLowerCase(Locale.ROOT).endsWith("@" + host))
-                .sorted(sortOrder(sortBy, direction))
-                .toList();
-
-        int total = matches.size();
-        List<CustomerResponse> items = matches.stream()
-                .skip((long) page * size)
-                .limit(size)
-                .map(this::toResponse)
-                .toList();
-        return new CustomerPage(items, page, size, total, Math.ceilDiv(total, size));
-    }
-
-    private Comparator<Customer> sortOrder(String field, String direction) {
-        Comparator<Customer> order = switch (field) {
-            case "id" -> Comparator.comparing(Customer::id);
-            case "name" -> Comparator.comparing(Customer::name, String.CASE_INSENSITIVE_ORDER);
-            case "email" -> Comparator.comparing(Customer::email, String.CASE_INSENSITIVE_ORDER);
-            default -> throw new InvalidParameterException("sortBy", "Sort by id, name or email");
-        };
-        if (direction.equals("desc")) {
-            order = order.reversed();
-        } else if (!direction.equals("asc")) {
+        if (!List.of("id", "name", "email").contains(sortBy)) {
+            throw new InvalidParameterException("sortBy", "Sort by id, name or email");
+        }
+        if (!direction.equals("asc") && !direction.equals("desc")) {
             throw new InvalidParameterException("direction", "Direction must be asc or desc");
         }
-        // Equal names or emails always use ascending ID.
-        return order.thenComparing(Customer::id);
+
+        var result = repository.search(term, host, page, size, sortBy, direction);
+        var items = result.items().stream().map(this::toResponse).toList();
+        return new CustomerPage(items, page, size, result.total(), Math.toIntExact(Math.ceilDiv(result.total(), size)));
+    }
+
+    public CustomerPage search(String keyword, int page, int size, String sort) {
+        if (keyword == null || keyword.isBlank()) {
+            throw new InvalidParameterException("keyword", "Enter a search keyword");
+        }
+        String[] parts = (sort == null ? "id,asc" : sort).split(",", -1);
+        if (parts.length != 2) {
+            throw new InvalidParameterException("sort", "Use field,direction");
+        }
+        return findAll(keyword, "", page, size, parts[0].strip(), parts[1].strip());
     }
 
     private CustomerResponse toResponse(Customer customer) {

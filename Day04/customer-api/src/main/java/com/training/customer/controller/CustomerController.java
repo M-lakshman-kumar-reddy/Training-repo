@@ -50,6 +50,16 @@ public class CustomerController {
         return ApiResponse.success(200, "Customers retrieved successfully", result);
     }
 
+    @GetMapping("/search")
+    public ApiResponse<CustomerPage> search(
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) String page,
+            @RequestParam(required = false) String size,
+            @RequestParam(required = false) String sort) {
+        var result = service.search(keyword, number("page", page, 0), number("size", size, 10), sort);
+        return ApiResponse.success(200, "Customers retrieved successfully", result);
+    }
+
     @GetMapping("/{id}")
     public ApiResponse<CustomerResponse> findById(@PathVariable String id) {
         return ApiResponse.success(200, "Customer retrieved successfully", service.findById(customerId(id)));

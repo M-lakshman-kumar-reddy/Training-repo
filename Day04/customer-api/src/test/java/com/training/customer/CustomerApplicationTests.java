@@ -2,8 +2,7 @@ package com.training.customer;
 
 import com.training.customer.dto.CustomerPage;
 import com.training.customer.dto.CustomerResponse;
-import com.training.customer.repository.CustomerRepository;
-import org.junit.jupiter.api.AfterEach;
+import org.springframework.transaction.annotation.Transactional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -26,6 +25,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
+@Transactional
 @AutoConfigureMockMvc
 class CustomerApplicationTests {
     private static final String URL = "/api/customers";
@@ -35,18 +35,45 @@ class CustomerApplicationTests {
 
     private final MockMvc mvc;
     private final ObjectMapper mapper;
-    private final CustomerRepository repository;
 
     @Autowired
-    CustomerApplicationTests(MockMvc mvc, ObjectMapper mapper, CustomerRepository repository) {
+    CustomerApplicationTests(MockMvc mvc, ObjectMapper mapper) {
         this.mvc = mvc;
         this.mapper = mapper;
-        this.repository = repository;
     }
 
-    @AfterEach
-    void clearCustomers() {
-        repository.findAll().forEach(customer -> repository.delete(customer.id()));
+    @ParameterizedTest
+    @ValueSource(strings = {"", "?keyword=", "?keyword=a&page=-1", "?keyword=a&size=0",
+            "?keyword=a&size=101", "?keyword=a&sort=age,asc", "?keyword=a&sort=name,wrong"})
+    void invalidSearchReturnsBadRequest(String query) throws Exception {
+        checked(get(URL + "/search" + query), 400);
+    }
+
+    @Test
+    void searchSortsBeforePagingAndTrimsKeyword() throws Exception {
+        var first = anita();
+        create("Ravi", "ravi@example.com");
+        create("Zoya", "zoya@other.com");
+        var result = checked(get(URL + "/search").param("keyword", " EXAMPLE ")
+                .param("sort", "name,desc").param("page", "1").param("size", "1"), 200);
+        assertThat(data(result, CustomerPage.class)).isEqualTo(new CustomerPage(List.of(first), 1, 1, 2, 2));
+    }
+
+    @Test
+    void noMatchingCustomerIsAnEmptyPage() throws Exception {
+        anita();
+        var result = checked(get(URL + "/search").param("keyword", "unknown"), 200);
+        assertThat(data(result, CustomerPage.class)).isEqualTo(new CustomerPage(List.of(), 0, 10, 0, 0));
+    }
+
+    @Test
+    void searchUsesDatabaseAndReturnsPage() throws Exception {
+        var customer = create("Lakshman", "first@example.com");
+        create("Other", "lakshman@example.com");
+        checked(get(URL + "/search").param("keyword", "AKSH").param("size", "1"), 200)
+                .andExpect(jsonPath("$.data.items[0].id").value(customer.id()))
+                .andExpect(jsonPath("$.data.totalElements").value(2))
+                .andExpect(jsonPath("$.data.totalPages").value(2));
     }
 
     @Test
